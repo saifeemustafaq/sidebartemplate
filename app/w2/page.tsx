@@ -30,13 +30,15 @@ interface W2FormData {
   retirementPlan: boolean;
   thirdPartySickPay: boolean;
   other: string;
-  state: string;
-  employerStateId: string;
-  stateWages: string;
-  stateTax: string;
-  localWages: string;
-  localTax: string;
-  locality: string;
+  stateLocalRows: Array<{
+    state: string;
+    employerStateId: string;
+    stateWages: string;
+    stateTax: string;
+    localWages: string;
+    localTax: string;
+    locality: string;
+  }>;
 }
 
 export default function W2InformationPage() {
@@ -65,13 +67,17 @@ export default function W2InformationPage() {
     retirementPlan: false,
     thirdPartySickPay: false,
     other: '',
-    state: '',
-    employerStateId: '',
-    stateWages: '',
-    stateTax: '',
-    localWages: '',
-    localTax: '',
-    locality: ''
+    stateLocalRows: [
+      {
+        state: '',
+        employerStateId: '',
+        stateWages: '',
+        stateTax: '',
+        localWages: '',
+        localTax: '',
+        locality: ''
+      }
+    ]
   });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -92,9 +98,49 @@ export default function W2InformationPage() {
   const updateBox12Entry = (index: number, field: 'code' | 'amount', value: string) => {
     setFormData(prev => ({
       ...prev,
-      box12: prev.box12.map((entry, i) => 
+      box12: prev.box12.map((entry, i) =>
         i === index ? { ...entry, [field]: value } : entry
       )
+    }));
+  };
+
+  const addStateLocalRow = () => {
+    if (formData.stateLocalRows.length < 2) {
+      setFormData(prev => ({
+        ...prev,
+        stateLocalRows: [
+          ...prev.stateLocalRows,
+          {
+            state: '',
+            employerStateId: '',
+            stateWages: '',
+            stateTax: '',
+            localWages: '',
+            localTax: '',
+            locality: ''
+          }
+        ]
+      }));
+    }
+  };
+
+  const updateStateLocalRow = (
+    index: number,
+    field: keyof W2FormData['stateLocalRows'][number],
+    value: string
+  ) => {
+    setFormData(prev => ({
+      ...prev,
+      stateLocalRows: prev.stateLocalRows.map((row, i) =>
+        i === index ? { ...row, [field]: value } : row
+      )
+    }));
+  };
+
+  const removeStateLocalRow = (index: number) => {
+    setFormData(prev => ({
+      ...prev,
+      stateLocalRows: prev.stateLocalRows.filter((_, i) => i !== index)
     }));
   };
 
@@ -493,99 +539,121 @@ export default function W2InformationPage() {
 
           {/* State and Local Tax Information */}
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">State and Local Tax Information</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  15. State
-                </label>
-                <input
-                  type="text"
-                  name="state"
-                  value={formData.state}
-                  onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="State"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Employer's State ID Number
-                </label>
-                <input
-                  type="text"
-                  name="employerStateId"
-                  value={formData.employerStateId}
-                  onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="State ID"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  16. State Wages, Tips, etc.
-                </label>
-                <input
-                  type="text"
-                  name="stateWages"
-                  value={formData.stateWages}
-                  onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="$"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  17. State Income Tax
-                </label>
-                <input
-                  type="text"
-                  name="stateTax"
-                  value={formData.stateTax}
-                  onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="$"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  18. Local Wages, Tips, etc.
-                </label>
-                <input
-                  type="text"
-                  name="localWages"
-                  value={formData.localWages}
-                  onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="$"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  19. Local Income Tax
-                </label>
-                <input
-                  type="text"
-                  name="localTax"
-                  value={formData.localTax}
-                  onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="$"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  20. Locality Name
-                </label>
-                <input
-                  type="text"
-                  name="locality"
-                  value={formData.locality}
-                  onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Locality"
-                />
-              </div>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">State and Local Tax Information</h2>
+              <span className="text-sm text-gray-500">Up to two rows per W-2</span>
+            </div>
+
+            <div className="space-y-8">
+              {formData.stateLocalRows.map((row, index) => (
+                <div key={index} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      15. State
+                    </label>
+                    <input
+                      type="text"
+                      value={row.state}
+                      onChange={(e) => updateStateLocalRow(index, 'state', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="State"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Employer's State ID Number
+                    </label>
+                    <input
+                      type="text"
+                      value={row.employerStateId}
+                      onChange={(e) => updateStateLocalRow(index, 'employerStateId', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="State ID"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      16. State Wages, Tips, etc.
+                    </label>
+                    <input
+                      type="text"
+                      value={row.stateWages}
+                      onChange={(e) => updateStateLocalRow(index, 'stateWages', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="$"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      17. State Income Tax
+                    </label>
+                    <input
+                      type="text"
+                      value={row.stateTax}
+                      onChange={(e) => updateStateLocalRow(index, 'stateTax', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="$"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      18. Local Wages, Tips, etc.
+                    </label>
+                    <input
+                      type="text"
+                      value={row.localWages}
+                      onChange={(e) => updateStateLocalRow(index, 'localWages', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="$"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      19. Local Income Tax
+                    </label>
+                    <input
+                      type="text"
+                      value={row.localTax}
+                      onChange={(e) => updateStateLocalRow(index, 'localTax', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="$"
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      20. Locality Name
+                    </label>
+                    <input
+                      type="text"
+                      value={row.locality}
+                      onChange={(e) => updateStateLocalRow(index, 'locality', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="Locality"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2 flex justify-end gap-3">
+                    {formData.stateLocalRows.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeStateLocalRow(index)}
+                        className="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-md hover:bg-gray-200"
+                      >
+                        Remove row
+                      </button>
+                    )}
+                    {formData.stateLocalRows.length < 2 && index === formData.stateLocalRows.length - 1 && (
+                      <button
+                        type="button"
+                        onClick={addStateLocalRow}
+                        className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600"
+                      >
+                        Add another state/local row
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
