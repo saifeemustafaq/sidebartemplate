@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "id": "dashboard",
+      "label": "Dashboard",
+      "path": "/dashboard",
+      "icon": "dashboard",
+      "enabled": true,
+      "order": 1
+    },
+    {
+      "id": "users",
+      "label": "Users",
+      "path": "/users",
+      "icon": "user",
+      "enabled": true,
+      "order": 2
+    },
+    {
+      "id": "settings",
+      "label": "Settings",
+      "path": "/settings",
+      "icon": "settings",
+      "enabled": true,
+      "order": 3
+    },
+    {
+      "label": "gettingstarted",
+      "path": "gettingstarted",
+      "icon": "help-circle",
+      "enabled": true,
+      "id": "gettingstarted",
+      "order": 4
+    }
+  ]
+}

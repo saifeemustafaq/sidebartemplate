@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "id": "sidebar-management",
+      "label": "Sidebar Management",
+      "path": "/admin/sidebar-management",
+      "icon": "settings",
+      "enabled": true,
+      "order": 1
+    }
+  ]
+}

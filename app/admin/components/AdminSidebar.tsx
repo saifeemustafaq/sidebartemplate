@@ -1,22 +1,64 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { AdminSidebarItem } from '@/lib/admin-sidebar-manager';
+import { FiHome, FiUsers, FiSettings, FiBarChart, FiFolder, FiStar, FiMenu } from 'react-icons/fi';
 
-const navigation = [
-  {
-    name: 'Sidebar Management',
-    href: '/admin/sidebar-management',
-    icon: (
-      <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-      </svg>
-    ),
-  },
-];
+// Icon mapping function
+const getIconComponent = (iconName: string) => {
+  const iconMap: { [key: string]: React.JSX.Element } = {
+    'home': <FiHome />,
+    'users': <FiUsers />,
+    'settings': <FiSettings />,
+    'dashboard': <FiBarChart />,
+    'folder': <FiFolder />,
+    'star': <FiStar />,
+    'menu': <FiMenu />,
+  };
+  
+  return iconMap[iconName.toLowerCase()] || <FiSettings />;
+};
 
 export default function AdminSidebar() {
+  const [items, setItems] = useState<AdminSidebarItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const pathname = usePathname();
+
+  useEffect(() => {
+    fetchAdminSidebarItems();
+  }, []);
+
+  const fetchAdminSidebarItems = async () => {
+    try {
+      const response = await fetch('/api/admin-sidebar');
+      const config = await response.json();
+      setItems(config.items.filter((item: AdminSidebarItem) => item.enabled).sort((a: AdminSidebarItem, b: AdminSidebarItem) => a.order - b.order));
+    } catch (error) {
+      console.error('Failed to fetch admin sidebar items:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="bg-red-900 text-white w-64 min-h-screen flex flex-col">
+        <div className="p-4 border-b border-red-800">
+          <h2 className="text-lg font-semibold text-white">Admin Panel</h2>
+          <p className="text-sm text-red-200">Portal Management</p>
+        </div>
+        <div className="p-4">
+          <div className="animate-pulse space-y-4">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="h-10 bg-red-800 rounded"></div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-red-900 text-white w-64 min-h-screen flex flex-col">
@@ -28,12 +70,12 @@ export default function AdminSidebar() {
       </div>
       
       <nav className="flex-1 px-4 py-4 space-y-2">
-        {navigation.map((item) => {
-          const isActive = pathname === item.href;
+        {items.map((item) => {
+          const isActive = pathname === item.path;
           return (
             <Link
-              key={item.name}
-              href={item.href}
+              key={item.id}
+              href={item.path}
               className={`
                 flex items-center px-4 py-2 text-sm font-medium rounded-md transition-colors duration-200
                 ${
@@ -43,10 +85,10 @@ export default function AdminSidebar() {
                 }
               `}
             >
-              <span className="mr-3">
-                {item.icon}
+              <span className="mr-3 text-lg">
+                {getIconComponent(item.icon)}
               </span>
-              {item.name}
+              {item.label}
             </Link>
           );
         })}
