@@ -5,7 +5,8 @@ export async function GET() {
   try {
     const config = await SidebarManager.getConfig();
     return NextResponse.json(config);
-  } catch (_error) {
+  } catch (error) {
+    console.error('Failed to fetch sidebar configuration:', error);
     return NextResponse.json(
       { error: 'Failed to fetch sidebar configuration' },
       { status: 500 }
@@ -33,7 +34,8 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json(newItem, { status: 201 });
-  } catch (_error) {
+  } catch (error) {
+    console.error('Failed to create sidebar item:', error);
     return NextResponse.json(
       { error: 'Failed to create sidebar item' },
       { status: 500 }
@@ -68,7 +70,8 @@ export async function PUT(request: NextRequest) {
     }
 
     return NextResponse.json(updatedItem);
-  } catch (_error) {
+  } catch (error) {
+    console.error('Failed to update sidebar item:', error);
     return NextResponse.json(
       { error: 'Failed to update sidebar item' },
       { status: 500 }
@@ -97,7 +100,8 @@ export async function DELETE(request: NextRequest) {
     }
 
     return NextResponse.json({ success: true });
-  } catch (_error) {
+  } catch (error) {
+    console.error('Failed to delete sidebar item:', error);
     return NextResponse.json(
       { error: 'Failed to delete sidebar item' },
       { status: 500 }

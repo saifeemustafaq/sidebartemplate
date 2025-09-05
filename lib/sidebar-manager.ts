@@ -22,7 +22,8 @@ export class SidebarManager {
     try {
       const data = await fs.promises.readFile(CONFIG_PATH, 'utf-8');
       return JSON.parse(data);
-    } catch (_error) {
+    } catch (error) {
+      console.info('No sidebar config found, using default:', error);
       // Return default config if file doesn't exist
       return { items: [] };
     }
@@ -182,7 +183,8 @@ export class SidebarManager {
       
       // Remove the entire directory
       await fs.promises.rm(dirPath, { recursive: true, force: true });
-    } catch (_error) {
+    } catch (error) {
+      console.info('Error deleting route file (may not exist):', error);
       // Ignore errors if file doesn't exist
     }
   }

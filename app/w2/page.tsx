@@ -172,7 +172,7 @@ export default function W2InformationPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  a. Employee's Social Security Number
+                  a. Employee&apos;s Social Security Number
                 </label>
                 <input
                   type="text"
@@ -185,7 +185,7 @@ export default function W2InformationPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  e. Employee's Name
+                  e. Employee&apos;s Name
                 </label>
                 <input
                   type="text"
@@ -198,7 +198,7 @@ export default function W2InformationPage() {
               </div>
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  f. Employee's Address
+                  f. Employee&apos;s Address
                 </label>
                 <input
                   type="text"
@@ -244,7 +244,7 @@ export default function W2InformationPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  c. Employer's Name
+                  c. Employer&apos;s Name
                 </label>
                 <input
                   type="text"
@@ -257,7 +257,7 @@ export default function W2InformationPage() {
               </div>
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Employer's Address
+                  Employer&apos;s Address
                 </label>
                 <input
                   type="text"
@@ -561,7 +561,7 @@ export default function W2InformationPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      Employer's State ID Number
+                      Employer&apos;s State ID Number
                     </label>
                     <input
                       type="text"

@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { updateTaxpayer } from '@/lib/taxpayer-storage';
 
+type RouteContext = {
+  params: Promise<{ id: string }> | { id: string }
+};
+
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: RouteContext
 ) {
+  const params = await Promise.resolve(context.params);
   try {
     const id = params.id;
     const updates = await request.json();

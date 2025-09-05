@@ -235,7 +235,7 @@ export default function GettingStartedPage() {
                   <tr className="hover:bg-gray-50 dark:hover:bg-gray-700">
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">8843</td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">You File</td>
-                    <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">Declares you as an "exempt individual" from the Substantial Presence Test</td>
+                    <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">Declares you as an &quot;exempt individual&quot; from the Substantial Presence Test</td>
                     <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">Mail to IRS by deadline (mandatory)</td>
                   </tr>
                   <tr className="hover:bg-gray-50 dark:hover:bg-gray-700">

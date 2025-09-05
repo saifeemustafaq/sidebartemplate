@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { PencilIcon, CheckIcon, XMarkIcon } from '@heroicons/react/24/outline';
 
 const states = [
@@ -73,12 +73,7 @@ export default function PrimaryTaxpayerInformationPage() {
   const [submitError, setSubmitError] = useState('');
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
-  // Fetch saved data on page load
-  useEffect(() => {
-    fetchSavedData();
-  }, []);
-
-  const fetchSavedData = async () => {
+  const fetchSavedData = useCallback(async () => {
     try {
       const response = await fetch('/api/taxpayer-info');
       const data = await response.json();
@@ -99,7 +94,7 @@ export default function PrimaryTaxpayerInformationPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [isEditMode]);
 
   const populateFormData = (data: TaxpayerData) => {
     // Personal Info
@@ -142,6 +137,11 @@ export default function PrimaryTaxpayerInformationPage() {
     if (numbers.length <= 5) return numbers;
     return `${numbers.slice(0, 5)}-${numbers.slice(5, 9)}`;
   };
+
+  // Fetch saved data on page load
+  useEffect(() => {
+    fetchSavedData();
+  }, [fetchSavedData]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

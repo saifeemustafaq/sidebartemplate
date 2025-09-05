@@ -32,7 +32,7 @@ export async function getAllTaxpayers() {
 }
 
 // Save a new taxpayer
-export async function saveTaxpayer(taxpayerData: any) {
+export async function saveTaxpayer(taxpayerData: Record<string, unknown>) {
   await ensureDataDirectory();
   await initializeDataFile();
 
@@ -57,15 +57,15 @@ export async function saveTaxpayer(taxpayerData: any) {
 // Get a taxpayer by ID
 export async function getTaxpayerById(id: string) {
   const taxpayers = await getAllTaxpayers();
-  return taxpayers.find((t: any) => t._id === id);
+  return taxpayers.find((t: Record<string, unknown>) => t._id === id);
 }
 
 // Update a taxpayer
-export async function updateTaxpayer(id: string, updates: any) {
+export async function updateTaxpayer(id: string, updates: Record<string, unknown>) {
   const data = await fs.readFile(DATA_FILE, 'utf-8');
   const jsonData = JSON.parse(data);
 
-  const index = jsonData.taxpayers.findIndex((t: any) => t._id === id);
+  const index = jsonData.taxpayers.findIndex((t: Record<string, unknown>) => t._id === id);
   if (index === -1) return null;
 
   jsonData.taxpayers[index] = {
@@ -84,7 +84,7 @@ export async function deleteTaxpayer(id: string) {
   const data = await fs.readFile(DATA_FILE, 'utf-8');
   const jsonData = JSON.parse(data);
 
-  const index = jsonData.taxpayers.findIndex((t: any) => t._id === id);
+  const index = jsonData.taxpayers.findIndex((t: Record<string, unknown>) => t._id === id);
   if (index === -1) return false;
 
   jsonData.taxpayers.splice(index, 1);
