@@ -14,7 +14,7 @@
       "icon": "help-circle",
       "enabled": true,
       "id": "gettingstarted",
-      "order": 4
+      "order": 2
     },
     {
       "label": "Primary Taxpayer Information",
@@ -23,6 +23,14 @@
       "enabled": true,
       "id": "primary-taxpayer-information",
       "order": 3
+    },
+    {
+      "label": "W2 Information",
+      "path": "w2",
+      "icon": "server",
+      "enabled": true,
+      "id": "w2",
+      "order": 4
     }
   ]
 }

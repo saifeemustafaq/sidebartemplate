@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { SidebarItem } from '@/lib/sidebar-manager';
 import { AdminSidebarItem } from '@/lib/admin-sidebar-manager';
+import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
 import { 
   FiPlus, FiTrash2, FiSave, FiX, FiHome, FiUsers, FiSettings, FiBarChart, FiFolder, FiStar, FiMenu,
   FiActivity, FiAirplay, FiAlertCircle, FiArchive, FiAward, FiBell, FiBook,
@@ -139,6 +140,7 @@ export default function SidebarManagement() {
   const [mainSidebarItems, setMainSidebarItems] = useState<SidebarItem[]>([]);
   const [adminSidebarItems, setAdminSidebarItems] = useState<AdminSidebarItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isDragging, setIsDragging] = useState(false);
   const [showMainForm, setShowMainForm] = useState(false);
   const [showAdminForm, setShowAdminForm] = useState(false);
   const [showMainEditForm, setShowMainEditForm] = useState(false);
@@ -323,6 +325,70 @@ export default function SidebarManagement() {
     }
   };
 
+  const handleMainDragEnd = async (result: DropResult) => {
+    setIsDragging(false);
+    
+    if (!result.destination) return;
+    
+    const sourceIndex = result.source.index;
+    const destinationIndex = result.destination.index;
+    
+    if (sourceIndex === destinationIndex) return;
+    
+    const items = Array.from(mainSidebarItems);
+    const [removed] = items.splice(sourceIndex, 1);
+    items.splice(destinationIndex, 0, removed);
+    
+    setMainSidebarItems(items);
+    
+    try {
+      await fetch('/api/sidebar', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'reorder',
+          itemIds: items.map(item => item.id)
+        })
+      });
+    } catch (error) {
+      console.error('Failed to reorder main sidebar items:', error);
+      // Revert the state on error
+      await fetchSidebarItems();
+    }
+  };
+
+  const handleDragEnd = async (result: DropResult) => {
+    setIsDragging(false);
+    
+    if (!result.destination) return;
+    
+    const sourceIndex = result.source.index;
+    const destinationIndex = result.destination.index;
+    
+    if (sourceIndex === destinationIndex) return;
+    
+    const items = Array.from(adminSidebarItems);
+    const [removed] = items.splice(sourceIndex, 1);
+    items.splice(destinationIndex, 0, removed);
+    
+    setAdminSidebarItems(items);
+    
+    try {
+      await fetch('/api/admin-sidebar', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'reorder',
+          itemIds: items.map(item => item.id)
+        })
+      });
+    } catch (error) {
+      console.error('Failed to reorder admin sidebar items:', error);
+      // Revert the state on error
+      await fetchSidebarItems();
+    }
+  };
+
   const getIconComponent = (iconName: string) => {
     const option = iconOptions.find(opt => opt.value === iconName);
     return option ? option.icon : <FiHome />;
@@ -374,57 +440,81 @@ export default function SidebarManagement() {
             </div>
           </div>
           <div className="p-6">
-            <div className="space-y-4">
-              {mainSidebarItems.map((item) => (
-                <div key={item.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-                  <div className="flex items-center space-x-3">
-                    <div className={`w-3 h-3 rounded-full ${item.enabled ? 'bg-green-500' : 'bg-gray-300'}`}></div>
-                    <div className="flex items-center space-x-2">
-                      <span className="text-lg">{getIconComponent(item.icon)}</span>
-                      <div>
-                        <h3 className="text-sm font-medium text-gray-900">{item.label}</h3>
-                        <p className="text-sm text-gray-500">{item.path}</p>
-                      </div>
-                    </div>
+            <DragDropContext onDragEnd={handleMainDragEnd} onDragStart={() => setIsDragging(true)}>
+              <Droppable droppableId="main-sidebar-items">
+                {(provided) => (
+                  <div 
+                    ref={provided.innerRef}
+                    {...provided.droppableProps}
+                    className="space-y-4"
+                  >
+                    {mainSidebarItems.map((item, index) => (
+                      <Draggable key={item.id} draggableId={item.id} index={index}>
+                        {(provided, snapshot) => (
+                          <div
+                            ref={provided.innerRef}
+                            {...provided.draggableProps}
+                            className={`flex items-center justify-between p-4 border border-gray-200 rounded-lg ${
+                              snapshot.isDragging ? 'bg-gray-50 shadow-lg' : 'bg-white'
+                            } ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+                          >
+                            <div className="flex items-center space-x-3">
+                              <div {...provided.dragHandleProps} className="text-gray-400 hover:text-gray-600">
+                                <FiMenu className="w-5 h-5" />
+                              </div>
+                              <div className={`w-3 h-3 rounded-full ${item.enabled ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                              <div className="flex items-center space-x-2">
+                                <span className="text-lg">{getIconComponent(item.icon)}</span>
+                                <div>
+                                  <h3 className="text-sm font-medium text-gray-900">{item.label}</h3>
+                                  <p className="text-sm text-gray-500">{item.path}</p>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <span className={`px-2 py-1 text-xs rounded-full ${
+                                item.enabled 
+                                  ? 'bg-green-100 text-green-800' 
+                                  : 'bg-gray-100 text-gray-800'
+                              }`}>
+                                {item.enabled ? 'Enabled' : 'Disabled'}
+                              </span>
+                              <button
+                                onClick={() => toggleMainSidebarItem(item.id, item.enabled)}
+                                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                                  item.enabled ? 'bg-indigo-600' : 'bg-gray-200'
+                                }`}
+                              >
+                                <span
+                                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                                    item.enabled ? 'translate-x-6' : 'translate-x-1'
+                                  }`}
+                                />
+                              </button>
+                              <button
+                                onClick={() => startEditMainItem(item)}
+                                className="text-blue-600 hover:text-blue-800 p-1"
+                                title="Edit item"
+                              >
+                                <FiEdit className="w-4 h-4" />
+                              </button>
+                              <button
+                                onClick={() => deleteMainSidebarItem(item.id)}
+                                className="text-red-600 hover:text-red-800 p-1"
+                                title="Delete item"
+                              >
+                                <FiTrash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </Draggable>
+                    ))}
+                    {provided.placeholder}
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <span className={`px-2 py-1 text-xs rounded-full ${
-                      item.enabled 
-                        ? 'bg-green-100 text-green-800' 
-                        : 'bg-gray-100 text-gray-800'
-                    }`}>
-                      {item.enabled ? 'Enabled' : 'Disabled'}
-                    </span>
-                    <button
-                      onClick={() => toggleMainSidebarItem(item.id, item.enabled)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                        item.enabled ? 'bg-indigo-600' : 'bg-gray-200'
-                      }`}
-                    >
-                      <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                          item.enabled ? 'translate-x-6' : 'translate-x-1'
-                        }`}
-                      />
-                    </button>
-                    <button
-                      onClick={() => startEditMainItem(item)}
-                      className="text-blue-600 hover:text-blue-800 p-1"
-                      title="Edit item"
-                    >
-                      <FiEdit className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => deleteMainSidebarItem(item.id)}
-                      className="text-red-600 hover:text-red-800 p-1"
-                      title="Delete item"
-                    >
-                      <FiTrash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
+                )}
+              </Droppable>
+            </DragDropContext>
           </div>
         </div>
 
@@ -446,57 +536,81 @@ export default function SidebarManagement() {
             </div>
           </div>
           <div className="p-6">
-            <div className="space-y-4">
-              {adminSidebarItems.map((item) => (
-                <div key={item.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-                  <div className="flex items-center space-x-3">
-                    <div className={`w-3 h-3 rounded-full ${item.enabled ? 'bg-green-500' : 'bg-gray-300'}`}></div>
-                    <div className="flex items-center space-x-2">
-                      <span className="text-lg">{getIconComponent(item.icon)}</span>
-                      <div>
-                        <h3 className="text-sm font-medium text-gray-900">{item.label}</h3>
-                        <p className="text-sm text-gray-500">{item.path}</p>
-                      </div>
-                    </div>
+            <DragDropContext onDragEnd={handleDragEnd} onDragStart={() => setIsDragging(true)}>
+              <Droppable droppableId="admin-sidebar-items">
+                {(provided) => (
+                  <div 
+                    ref={provided.innerRef}
+                    {...provided.droppableProps}
+                    className="space-y-4"
+                  >
+                    {adminSidebarItems.map((item, index) => (
+                      <Draggable key={item.id} draggableId={item.id} index={index}>
+                        {(provided, snapshot) => (
+                          <div
+                            ref={provided.innerRef}
+                            {...provided.draggableProps}
+                            className={`flex items-center justify-between p-4 border border-gray-200 rounded-lg ${
+                              snapshot.isDragging ? 'bg-gray-50 shadow-lg' : 'bg-white'
+                            } ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+                          >
+                            <div className="flex items-center space-x-3">
+                              <div {...provided.dragHandleProps} className="text-gray-400 hover:text-gray-600">
+                                <FiMenu className="w-5 h-5" />
+                              </div>
+                              <div className={`w-3 h-3 rounded-full ${item.enabled ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                              <div className="flex items-center space-x-2">
+                                <span className="text-lg">{getIconComponent(item.icon)}</span>
+                                <div>
+                                  <h3 className="text-sm font-medium text-gray-900">{item.label}</h3>
+                                  <p className="text-sm text-gray-500">{item.path}</p>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <span className={`px-2 py-1 text-xs rounded-full ${
+                                item.enabled 
+                                  ? 'bg-green-100 text-green-800' 
+                                  : 'bg-gray-100 text-gray-800'
+                              }`}>
+                                {item.enabled ? 'Enabled' : 'Disabled'}
+                              </span>
+                              <button
+                                onClick={() => toggleAdminSidebarItem(item.id, item.enabled)}
+                                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                                  item.enabled ? 'bg-red-600' : 'bg-gray-200'
+                                }`}
+                              >
+                                <span
+                                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                                    item.enabled ? 'translate-x-6' : 'translate-x-1'
+                                  }`}
+                                />
+                              </button>
+                              <button
+                                onClick={() => startEditAdminItem(item)}
+                                className="text-blue-600 hover:text-blue-800 p-1"
+                                title="Edit item"
+                              >
+                                <FiEdit className="w-4 h-4" />
+                              </button>
+                              <button
+                                onClick={() => deleteAdminSidebarItem(item.id)}
+                                className="text-red-600 hover:text-red-800 p-1"
+                                title="Delete item"
+                              >
+                                <FiTrash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </Draggable>
+                    ))}
+                    {provided.placeholder}
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <span className={`px-2 py-1 text-xs rounded-full ${
-                      item.enabled 
-                        ? 'bg-green-100 text-green-800' 
-                        : 'bg-gray-100 text-gray-800'
-                    }`}>
-                      {item.enabled ? 'Enabled' : 'Disabled'}
-                    </span>
-                    <button
-                      onClick={() => toggleAdminSidebarItem(item.id, item.enabled)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                        item.enabled ? 'bg-red-600' : 'bg-gray-200'
-                      }`}
-                    >
-                      <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                          item.enabled ? 'translate-x-6' : 'translate-x-1'
-                        }`}
-                      />
-                    </button>
-                    <button
-                      onClick={() => startEditAdminItem(item)}
-                      className="text-blue-600 hover:text-blue-800 p-1"
-                      title="Edit item"
-                    >
-                      <FiEdit className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => deleteAdminSidebarItem(item.id)}
-                      className="text-red-600 hover:text-red-800 p-1"
-                      title="Delete item"
-                    >
-                      <FiTrash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
+                )}
+              </Droppable>
+            </DragDropContext>
           </div>
         </div>
 
